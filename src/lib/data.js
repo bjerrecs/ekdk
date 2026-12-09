@@ -11,4 +11,4 @@ export const airports = [
   { id: 'EKEB', name: 'Esbjerg', local: '', aliases: ['ebj'], runways: ['08', '26'], crop: [] },
 ];
 export const topics = ['EKDK FIR', 'Airspace', 'LOAs', 'Phraseology', 'ATS Units', 'Parking', 'Danish AFIS procedures', 'IFR clearances', 'Wake turbulence', 'Airspace classes', 'EuroScope', 'Alias files', 'Local procedures'];
-export const sources = { charts: 'https://aim.naviair.dk/', procedures: 'https://wiki.vatsim-scandinavia.org/' };
+export const sources = { charts: 'https://aim.naviair.dk/', procedures: 'https://wiki.vatsim-scandinavia.org/', briefings: 'https://wiki.vatsim-scandinavia.org/books/danish-airports-charts' };

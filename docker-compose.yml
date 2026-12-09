@@ -12,6 +12,10 @@ services:
       VATSIM_CLIENT_ID: ${VATSIM_CLIENT_ID:?Set the VATSIM Connect client ID}
       VATSIM_CLIENT_SECRET: ${VATSIM_CLIENT_SECRET:?Set the VATSIM Connect client secret}
       VATSIM_USE_SANDBOX: ${VATSIM_USE_SANDBOX:-false}
+      # Optional: BookStack API token for the airport briefing links. Without it the workspace links to the wiki book only.
+      BOOKSTACK_URL: ${BOOKSTACK_URL:-https://wiki.vatsim-scandinavia.org}
+      BOOKSTACK_TOKEN_ID: ${BOOKSTACK_TOKEN_ID:-}
+      BOOKSTACK_TOKEN_SECRET: ${BOOKSTACK_TOKEN_SECRET:-}
     networks:
       - proxy
     labels:
