@@ -9,18 +9,21 @@ Next.js App Router controller workspace, using the supplied SVG as the overview'
 3. Generate an authentication secret with `npx auth secret` (or a cryptographically random 32-byte secret).
 4. Register a VATSIM Connect OAuth application and add its client ID and secret. Register `http://localhost:3000/api/auth/callback/vatsim` as the local callback, and the equivalent HTTPS URL for production. Request `full_name` and `vatsim_details` scopes.
 5. Set `AUTH_URL` to the site's canonical URL. Set `VATSIM_USE_SANDBOX=true` only when using a client registered with the VATSIM development authentication service; production and sandbox credentials are not interchangeable.
-6. `npm run dev`
+6. Optional: to link each airport to its VATSIM Scandinavia briefing and charts page, create a BookStack API token on the wiki and set `BOOKSTACK_TOKEN_ID` and `BOOKSTACK_TOKEN_SECRET`. The token stays on the server; without it the workspace links to the wiki book only.
+7. `npm run dev`
 
 Without credentials, the public sign-in page explains the configuration requirement and the workspace stays locked. Production requires HTTPS and a strong `AUTH_SECRET`; do not expose these variables through `NEXT_PUBLIC_`.
 
 ## Available workflows
 
-- Airport-card overview based on the supplied SVG, with ten airport workspaces: EKCH, EKBI, EKYT, EKAH, EKRK, EKSB, EKRN, EKSP, EKOD and EKEB. Compact cards show only runway geometry and Open workspace.
+- Airport-first navigation: the sidebar lists all ten airports (EKCH, EKBI, EKYT, EKAH, EKRK, EKSB, EKRN, EKSP, EKOD and EKEB) with their runway in use, and each airport page has Summary, Charts, Approaches, Weather, Ground and Procedures tabs. Switching airport keeps the tab you were on.
+- The Approaches tab shows every published approach type (ILS/LOC, RNP, VOR, NDB) for every runway in one table, ILS first, with ILS course, frequency and identifier read from the current charts and each chart one click away.
+- Airport-card overview with runway geometry, wind, QNH and direct links to each airport's charts, approaches and weather.
+- Each airport links to its briefing and charts page in the VATSIM Scandinavia wiki book "Danish Airports & Charts", resolved through the BookStack API.
 - Search airport IDs, names, aliases and runway/procedure queries, including `cph 22l ils` and `EKSB`. Ambiguous runways are selectable.
-- Airport, approach, chart, weather, procedure, tool and pinned views share persistent navigation and airport context.
-- Pin references, switch open items and retain chart zoom, rotation and scroll position for the browser session.
-- `Ctrl/Cmd+K` focuses search; arrow keys select results; Enter opens; Escape dismisses.
-- The person icon beside the UTC clock opens account settings. Choose Light, Dark or System appearance; the preference is remembered on this device. Dark mode uses the supplied negative logo while official PDF chart artwork retains its source colors.
+- Quick access keeps pins and open charts in one strip; charts retain zoom, rotation and scroll position for the browser session.
+- `Ctrl/Cmd+K` opens search; arrow keys select results; Enter opens; Escape dismisses. `Ctrl/Cmd+B` collapses the sidebar.
+- The account button at the bottom of the sidebar opens account settings. Choose Light, Dark or System appearance; the preference is remembered on this device. Dark mode uses the supplied negative logo while official PDF chart artwork retains its source colors.
 
 ## Operational content
 

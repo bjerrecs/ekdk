@@ -12,9 +12,9 @@ export function groundLayout(icao: string) {
   return (taxiwayData as unknown as Record<string, GroundLayout | undefined>)[icao];
 }
 
-export default function RunwayDiagram({ icao, large = false, ground = false }: { icao: string; large?: boolean; ground?: boolean }) {
+export default function RunwayDiagram({ icao, ground = false, className = '' }: { icao: string; ground?: boolean; className?: string }) {
   const layout = runwayLayout(icao);
-  if (!layout) return <div className="diagram-unavailable">Verified runway geometry unavailable.</div>;
+  if (!layout) return <div className="flex h-full items-center justify-center text-center text-xs text-muted-foreground">Verified runway geometry unavailable.</div>;
   const taxiways = ground ? groundLayout(icao) : undefined;
   // Ground mode uses a wider frame so the taxiway layout fills the panel.
   // Ground mode sizes the frame to the airport's extent so tall layouts get height, not margins.
@@ -28,7 +28,7 @@ export default function RunwayDiagram({ icao, large = false, ground = false }: {
   const crowding = ([x, y]: [number, number]) => [...groundPoints.map(point => project(point)), ...runwayPoints, ...pairs.flatMap(({ start, end }) => [[start.x, start.y], [end.x, end.y]])].filter(([px, py]) => Math.hypot(px - x, py - (y + 29)) < 34).length;
   const northAt: [number, number] = taxiways ? ([[22, 0], [frame.width - 18, 34], [frame.width - 18, frame.height - 52]] as [number, number][]).reduce((best, corner) => crowding(corner) < crowding(best) ? corner : best) : [frame.width - 18, 0];
   const ringPath = (ring: [number, number][]) => ring.map((point, index) => `${index ? 'L' : 'M'}${project(point).map(value => value.toFixed(2)).join(' ')}`).join('') + 'Z';
-  return <svg className={`${large ? 'airport-diagram large runway-diagram' : 'airport-diagram runway-diagram'}${taxiways ? ' ground-diagram' : ''}`} viewBox={`0 0 ${frame.width} ${frame.height}`} role="img" aria-label={`${icao} ${taxiways ? 'runway and taxiway' : 'runway threshold'} schematic derived from the Naviair aerodrome chart, North up. Not for navigation.`}>
+  return <svg className={`runway-diagram${taxiways ? ' ground-diagram' : ''} ${className}`} viewBox={`0 0 ${frame.width} ${frame.height}`} role="img" aria-label={`${icao} ${taxiways ? 'runway and taxiway' : 'runway threshold'} schematic derived from the Naviair aerodrome chart, North up. Not for navigation.`}>
     <title>{layout.source.publisher} · {layout.source.name} · {layout.source.derivation}{taxiways ? ` · Taxiways: ${taxiways.source.derivation}` : ''}</title>
     <g className="diagram-north" transform={`translate(${northAt[0] - 237} ${northAt[1]})`}><text x="237" y="19" textAnchor="middle">N</text><path d="M237 25V39M233 30L237 25L241 30" fill="none" stroke="currentColor" strokeWidth="1.2" /></g>
     {taxiways && <g className="ground-pavement">{taxiways.areas.map((area, index) => <path key={index} className={`pavement-${area.kind}`} d={area.rings.map(ringPath).join('')} fillRule="evenodd" />)}{taxiways.lines?.map((line, index) => <path key={`line-${index}`} className="pavement-centreline" d={ringPath(line.points).slice(0, -1)} strokeWidth={Math.max(line.width / metresPerUnit, 0.8)} />)}</g>}
@@ -43,7 +43,7 @@ export default function RunwayDiagram({ icao, large = false, ground = false }: {
       const startOffset = Math.max(taxiways ? 9 : 13, along.length ? -Math.min(...along) + 7 : 0);
       const endOffset = Math.max(taxiways ? 9 : 13, along.length ? Math.max(...along) - distance + 7 : 0);
       const width = taxiways ? Math.max(start.width / metresPerUnit, 1.2) : start.width >= 40 ? 7 : 5;
-      return <g key={start.runway}>{!taxiways?.runways && <line x1={start.x} y1={start.y} x2={end.x} y2={end.y} stroke="#344658" strokeWidth={width} />}<line x1={start.x} y1={start.y} x2={end.x} y2={end.y} stroke="#fff" strokeWidth={taxiways ? 0.3 : 0.8} strokeDasharray={taxiways ? '2 2' : '5 5'} /><text x={start.x - vectorX * startOffset} y={start.y - vectorY * startOffset} textAnchor="middle" dominantBaseline="central" className="runway-label">{start.runway}</text><text x={end.x + vectorX * endOffset} y={end.y + vectorY * endOffset} textAnchor="middle" dominantBaseline="central" className="runway-label">{end.runway}</text></g>;
+      return <g key={start.runway}>{!taxiways?.runways && <line x1={start.x} y1={start.y} x2={end.x} y2={end.y} className="runway-surface" strokeWidth={width} />}<line x1={start.x} y1={start.y} x2={end.x} y2={end.y} className="runway-centre" strokeWidth={taxiways ? 0.3 : 0.8} strokeDasharray={taxiways ? '2 2' : '5 5'} /><text x={start.x - vectorX * startOffset} y={start.y - vectorY * startOffset} textAnchor="middle" dominantBaseline="central" className="runway-label">{start.runway}</text><text x={end.x + vectorX * endOffset} y={end.y + vectorY * endOffset} textAnchor="middle" dominantBaseline="central" className="runway-label">{end.runway}</text></g>;
     })}
     {taxiways && <g className="ground-labels">{taxiways.labels.map((label, index) => { const [x, y] = project([label.lat, label.lon]); return <text key={index} x={x} y={y} textAnchor="middle" dominantBaseline="central">{label.text}</text>; })}</g>}
     {!taxiways && <text className="diagram-source-label" x={frame.width / 2} y={frame.height - 11} textAnchor="middle">NAVIAIR ADC</text>}
