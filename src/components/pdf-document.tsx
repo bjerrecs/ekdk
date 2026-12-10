@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { FileText, Info, RefreshCw } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 function PdfPage({ document, pageNumber, width, rotation }: { document: PDFDocumentProxy; pageNumber: number; width: number; rotation: number }) {
   const container = useRef<HTMLDivElement>(null);
@@ -38,7 +39,7 @@ function PdfPage({ document, pageNumber, width, rotation }: { document: PDFDocum
     draw().catch(error => { if (!cancelled && error?.name !== 'RenderingCancelledException') setFailed(true); });
     return () => { cancelled = true; render?.cancel(); };
   }, [document, pageNumber, width, rotation, visible]);
-  return <div ref={container} className="pdf-page" style={{ aspectRatio }}><canvas ref={canvas} role="img" aria-label={`Official Naviair chart, page ${pageNumber} of ${document.numPages}`} />{failed && <div className="pdf-page-error"><Info size={20} />This page could not be rendered. Open the original source.</div>}<span className="pdf-page-number">{pageNumber} / {document.numPages}</span></div>;
+  return <div ref={container} className="relative w-full bg-white shadow-md" style={{ aspectRatio }}><canvas ref={canvas} className="block size-full" role="img" aria-label={`Official Naviair chart, page ${pageNumber} of ${document.numPages}`} />{failed && <div className="absolute inset-0 flex items-center justify-center gap-3 bg-background p-6 text-sm text-muted-foreground"><Info size={20} />This page could not be rendered. Open the original source.</div>}<span className="absolute right-2.5 bottom-2 rounded-sm border bg-background px-2 py-1 text-[11px] text-muted-foreground">{pageNumber} / {document.numPages}</span></div>;
 }
 
 export default function PdfDocument({ icao, name, rotation }: { icao: string; name: string; rotation: number }) {
@@ -70,5 +71,5 @@ export default function PdfDocument({ icao, name, rotation }: { icao: string; na
     load().catch(() => { if (!cancelled) setError('This PDF could not be loaded. Your session may have expired or Naviair may be unavailable. Retry or open the original source.'); });
     return () => { cancelled = true; void task?.destroy(); };
   }, [icao, name, attempt]);
-  return <div className="pdf-document" ref={container}>{error ? <div className="pdf-loading" role="alert"><Info size={30} /><p>{error}</p><button className="secondary" onClick={() => setAttempt(value => value + 1)}><RefreshCw size={16} />Retry document</button><a className="text-link" href="/login">Check VATSIM sign-in</a></div> : document ? Array.from({ length: document.numPages }, (_, index) => <PdfPage key={index + 1} document={document} pageNumber={index + 1} width={width} rotation={rotation} />) : <div className="pdf-loading" role="status"><FileText size={32} /><p>Loading official Naviair chart…</p></div>}</div>;
+  return <div className="flex w-full flex-col gap-6" ref={container}>{error ? <div className="flex min-h-96 flex-col items-center justify-center gap-4 p-6 text-center text-sm text-muted-foreground" role="alert"><Info className="size-7" /><p className="max-w-md">{error}</p><Button variant="outline" size="sm" onClick={() => setAttempt(value => value + 1)}><RefreshCw data-icon="inline-start" />Retry document</Button><Button variant="link" size="sm" asChild><a href="/login">Check VATSIM sign-in</a></Button></div> : document ? Array.from({ length: document.numPages }, (_, index) => <PdfPage key={index + 1} document={document} pageNumber={index + 1} width={width} rotation={rotation} />) : <div className="flex min-h-96 flex-col items-center justify-center gap-4 p-6 text-center text-sm text-muted-foreground" role="status"><FileText className="size-8" /><p>Loading official Naviair chart…</p></div>}</div>;
 }

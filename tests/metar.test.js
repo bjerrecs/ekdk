@@ -24,3 +24,18 @@ test('rejects wrong station and leaves absent values unavailable', () => {
   assert.equal(report.qnh, 'Unavailable');
   assert.equal(report.observedAt, null);
 });
+
+test('batched METAR answers are split by station and limited to supported airports', async () => {
+  const { splitMetars } = await import('../src/lib/metar-service.js');
+  const reports = splitMetars('EKCH 092250Z 29007KT 6000 BKN004 05/05 Q1004\r\nESMS 092250Z 27010KT CAVOK 04/02 Q1003\n\nekbi 092250Z AUTO 28013KT 2800 OVC006/// 07/07 Q1006\nEKCH 092220Z 28006KT 5000 BKN004 05/05 Q1004\nEKYTX not a report', ['EKCH', 'EKBI', 'EKYT']);
+  assert.deepEqual([...reports.keys()], ['EKCH', 'EKBI']);
+  assert.equal(reports.get('EKCH'), 'EKCH 092250Z 29007KT 6000 BKN004 05/05 Q1004');
+});
+
+test('METAR retries wait for the service Retry-After, within sensible bounds', async () => {
+  const { backoff } = await import('../src/lib/metar-service.js');
+  assert.equal(backoff('215'), 215_000);
+  assert.equal(backoff('5'), 15_000);
+  assert.equal(backoff('86400'), 15 * 60_000);
+  for (const value of [null, undefined, '', 'soon', '-3']) assert.equal(backoff(value), 15_000);
+});

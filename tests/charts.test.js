@@ -37,3 +37,19 @@ test('every diagram has complete reciprocal source coordinates', () => {
     for (const threshold of layout.thresholds) assert.ok(threshold.length > 0 && threshold.width > 0);
   }
 });
+
+test('approach matrix lists every published approach type for every runway', async () => {
+  const { approachMatrix, parseApproachTitle } = await import('../src/lib/chart-policy.js');
+  const chart = title => ({ title, name: title });
+  const charts = ['EKRK ADC', 'EKRK RNAV (GNSS) RWY 03 - 1', 'EKRK RNAV (GNSS) RWY 03 - 2', 'EKRK ILS RWY 11 (ACFT CAT A+B)', 'EKRK ILS RWY 11 (ACFT CAT C+D)', 'EKRK RNAV (GNSS) RWY 11 - 2 (ACFT CAT A+B)', 'EKRK RNAV (GNSS) RWY 11 - 1 (ACFT CAT A+B)', 'EKRK NDB RWY 11 (ACFT CAT A+B)', 'EKRK ILS RWY 21', 'EKRK STAR RWY 11', 'EKHR RNP 267 - 1'].map(chart);
+  const matrix = approachMatrix(charts, ['03', '11', '21', '29'], 'EKRK');
+  assert.deepEqual(matrix.types.map(type => type.id), ['ILS', 'RNP', 'NDB']);
+  assert.deepEqual(matrix.rows.map(row => [row.runway, Object.keys(row.cells).sort().join('+')]), [['03', 'RNP'], ['11', 'ILS+NDB+RNP'], ['21', 'ILS'], ['29', '']]);
+  const eleven = matrix.rows[1].cells;
+  assert.deepEqual(eleven.ILS.map(procedure => [procedure.name, procedure.note, procedure.pages.length]), [['ILS', 'ACFT CAT A+B', 1], ['ILS', 'ACFT CAT C+D', 1]]);
+  assert.deepEqual(eleven.RNP[0].pages.map(page => page.page), [1, 2]);
+  assert.deepEqual(matrix.other.map(value => value.title), ['EKHR RNP 267 - 1']);
+  assert.deepEqual(parseApproachTitle('EKBI ILS or LOC Z RWY 09 - 1 (CAT I + II + III)', 'EKBI'), { type: 'ILS', name: 'ILS or LOC Z', runway: '09', page: 1, note: 'CAT I+II+III' });
+  assert.deepEqual(parseApproachTitle('EKCH RNP RWY 04L – 3', 'EKCH'), { type: 'RNP', name: 'RNP', runway: '04L', page: 3, note: '' });
+  assert.equal(parseApproachTitle('EKCH GMC - 1', 'EKCH'), null);
+});

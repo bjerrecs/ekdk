@@ -7,12 +7,21 @@ export type RunwayInUse = { airport: string; arrival: string | null; departure: 
 const cache = new Map<string, RunwayInUse>();
 export const cachedRunwayInUse = (icao: string) => cache.get(icao);
 
+const pending = new Map<string, Promise<RunwayInUse>>();
+// The sidebar, the overview card and the airport page can all ask about the same airport, so they share one request.
 async function fetchRunwayInUse(icao: string) {
-  const response = await fetch(`/api/runways?airport=${encodeURIComponent(icao)}`, { cache: 'no-store', signal: AbortSignal.timeout(20_000) });
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.error || 'Runway in use could not be determined.');
-  cache.set(icao, result);
-  return result as RunwayInUse;
+  const cached = cache.get(icao);
+  if (cached && Date.now() - Date.parse(cached.retrievedAt) < 20_000) return cached;
+  if (pending.has(icao)) return pending.get(icao)!;
+  const request = (async () => {
+    const response = await fetch(`/api/runways?airport=${encodeURIComponent(icao)}`, { cache: 'no-store', signal: AbortSignal.timeout(20_000) });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Runway in use could not be determined.');
+    cache.set(icao, result);
+    return result as RunwayInUse;
+  })();
+  pending.set(icao, request);
+  try { return await request; } finally { pending.delete(icao); }
 }
 
 export default function useRunwayInUse(icao?: string) {
