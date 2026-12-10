@@ -1,31 +1,12 @@
 import { auth } from '@/auth';
 import { isVatsimSession } from '@/lib/auth-policy';
 import { airports } from '@/lib/data';
+import { atisEntries } from '@/lib/atis-service';
 import { airportMetar } from '@/lib/metar-service';
 import { selectRunways } from '@/lib/runway-selection';
 import { NextResponse } from 'next/server';
 
 export const runtime = 'nodejs';
-
-const ATIS_FEED = 'https://data.vatsim.net/v3/afv-atis-data.json';
-let atisCache: { entries: unknown[]; timestamp: number } | null = null;
-let atisPending: Promise<unknown[]> | null = null;
-
-// The sidebar asks about every airport at once, so concurrent requests share one download of the feed.
-async function atisEntries() {
-  if (atisCache && Date.now() - atisCache.timestamp < 30_000) return atisCache.entries;
-  atisPending ??= (async () => {
-    try {
-      const response = await fetch(ATIS_FEED, { signal: AbortSignal.timeout(10_000), cache: 'no-store', redirect: 'error' });
-      if (!response.ok) throw new Error('VATSIM ATIS feed unavailable');
-      const entries = await response.json();
-      if (!Array.isArray(entries)) throw new Error('Unexpected VATSIM ATIS feed');
-      atisCache = { entries, timestamp: Date.now() };
-      return entries as unknown[];
-    } finally { atisPending = null; }
-  })();
-  return atisPending;
-}
 
 export async function GET(request: Request) {
   if (!isVatsimSession(await auth())) return NextResponse.json({ error: 'VATSIM sign-in required.' }, { status: 401 });
