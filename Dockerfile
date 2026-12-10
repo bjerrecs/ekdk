@@ -12,6 +12,8 @@ ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npm run build
+# Fail the image build if the PDF worker is missing: ILS figures cannot be read without it.
+RUN test -f .next/standalone/node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs
 
 FROM node:22-alpine AS runner
 WORKDIR /app

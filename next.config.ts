@@ -3,6 +3,9 @@ const config: NextConfig = {
   output: 'standalone',
   poweredByHeader: false,
   serverExternalPackages: ['pdfjs-dist'],
+  // pdf.js imports its worker through a computed path that file tracing cannot follow.
+  // Without the worker in the standalone output no approach chart can be read.
+  outputFileTracingIncludes: { '/api/approaches/ils': ['node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs'] },
   async headers() {
     return [{ source: '/:path*', headers: [
       { key: 'X-Content-Type-Options', value: 'nosniff' },

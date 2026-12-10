@@ -44,7 +44,10 @@ export async function resolveIlsReference(airport, runway, charts) {
     for (let index = 0; index < charts.length; index += 3) {
       const batch = await Promise.all(charts.slice(index, index + 3).map(async chart => {
         try { return await readChart(chart, airport, runway); }
-        catch { return { course: null, frequency: null, identifier: null, issue: 'This chart could not be read. Open the source or retry.', chart }; }
+        catch (error) {
+          console.warn(`ILS chart could not be read (${chart.url}): ${error instanceof Error ? error.message : error}`);
+          return { course: null, frequency: null, identifier: null, issue: 'This chart could not be read. Open the source or retry.', chart };
+        }
       }));
       variants.push(...batch);
     }
