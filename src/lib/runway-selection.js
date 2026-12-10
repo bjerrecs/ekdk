@@ -8,12 +8,13 @@ export const runwayPolicy = {
   EKYT: { arrival: { '08': '08L', '26': '26R' } },
   EKAH: { arrival: { '10': '10R', '28': '28L' } },
   EKSP: { arrival: { '10': '10L', '28': '28R' } },
+  EKKA: { arrival: { '09': '09R', '27': '27L' } },
 };
 
 // Runway to use when the wind is calm or variable and no ATIS is online. The AIP does not publish one,
 // so each airport uses the first preset of its station in the VATSIM Scandinavia vATIS profile
 // (`npm run verify:atis` checks they still match). Airports without a station there have none.
-export const calmPreferredRunways = { EKCH: '22L', EKBI: '27', EKYT: '26R', EKAH: '10R', EKRK: '21', EKSP: '28R' };
+export const calmPreferredRunways = { EKCH: '22L', EKBI: '27', EKYT: '26R', EKAH: '10R', EKRK: '21', EKSP: '28R', EKKA: '27L' };
 
 const CALM_KT = 2;
 const direction = runway => runway.slice(0, 2);

@@ -4,7 +4,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 const target = 'src/lib/runway-data.json';
 const requested = process.argv.slice(2).map(value => value.toUpperCase());
 const output = requested.length ? JSON.parse(await readFile(target, 'utf8')) : {};
-for (const icao of requested.length ? requested : ['EKCH', 'EKBI', 'EKYT', 'EKAH', 'EKRK', 'EKSB', 'EKRN', 'EKSP', 'EKOD', 'EKEB']) {
+for (const icao of requested.length ? requested : ['EKCH', 'EKBI', 'EKYT', 'EKAH', 'EKRK', 'EKSB', 'EKRN', 'EKSP', 'EKOD', 'EKEB', 'EKKA']) {
   const text = await readFile(`tmp/pdfs/${icao}-AD2.txt`, 'utf8');
   const start = text.indexOf('12. Runway Physical Characteristics');
   const section = text.slice(start, text.indexOf('13. Declared Distances', start));
@@ -15,7 +15,9 @@ for (const icao of requested.length ? requested : ['EKCH', 'EKBI', 'EKYT', 'EKAH
   const thresholds = [...section.matchAll(runwayPattern)].map(match => {
     const latitude = match[5];
     const longitude = match[8];
-    if (!chartText.includes(latitude.replace(/\s/g, '')) || !chartText.includes(longitude.replace(/\s/g, ''))) throw new Error(`${icao} ${match[1]}: threshold must be reviewed against ADC`);
+    // The hemisphere letter is ignored: the EKKA ADC prints the 27R longitude without its trailing E.
+    const onChart = coordinate => chartText.includes(coordinate.replace(/\s|[NE]$/g, ''));
+    if (!onChart(latitude) || !onChart(longitude)) throw new Error(`${icao} ${match[1]}: threshold must be reviewed against ADC`);
     return { runway: match[1].replace(/\s/g, ''), latitude, longitude, trueBearing: Number(match[2]), magneticBearing: Number(match[6]), length: Number(match[3]), width: Number(match[4]), surface: match[7].trim() };
   });
   if (!thresholds.length || thresholds.length % 2) throw new Error(`${icao}: incomplete runway table`);

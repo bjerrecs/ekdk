@@ -508,5 +508,104 @@
         "surface": "Asphalt"
       }
     ]
+  },
+  "EKKA": {
+    "source": {
+      "name": "EK_AD_2_EKKA_ADC_en.pdf",
+      "title": "02. EKKA ADC",
+      "url": "https://aim.naviair.dk/media/files/gddzfagfkxt/EK_AD_2_EKKA_ADC_en.pdf",
+      "effective": "2026-11-26",
+      "retrieved": "2026-12-10",
+      "publisher": "NAVIAIR · AIP Denmark",
+      "derivation": "Published WGS-84 runway threshold coordinates, cross-checked against the aerodrome chart. North-up local projection; widths exaggerated for readability. Not a taxiway chart."
+    },
+    "physicalSource": {
+      "name": "EK_AD_2_EKKA_en.pdf",
+      "url": "https://aim.naviair.dk/media/files/wt2rvufxarr/EK_AD_2_EKKA_en.pdf",
+      "effective": "2026-11-26",
+      "publisher": "NAVIAIR · AIP Denmark"
+    },
+    "thresholds": [
+      {
+        "runway": "09R",
+        "latitude": "56 17 49.74N",
+        "longitude": "009 04 38.39E",
+        "trueBearing": 89.3,
+        "magneticBearing": 85,
+        "length": 2929,
+        "width": 45,
+        "surface": "Asphalt/Concrete Composite constr."
+      },
+      {
+        "runway": "27L",
+        "latitude": "56 17 50.85N",
+        "longitude": "009 07 28.66E",
+        "trueBearing": 269.3,
+        "magneticBearing": 265,
+        "length": 2929,
+        "width": 45,
+        "surface": "Asphalt/Concrete Composite constr."
+      },
+      {
+        "runway": "09L",
+        "latitude": "56 17 56.70N",
+        "longitude": "009 04 39.44E",
+        "trueBearing": 89.3,
+        "magneticBearing": 85,
+        "length": 2992,
+        "width": 23,
+        "surface": "Asphalt/Concrete Composite constr."
+      },
+      {
+        "runway": "27R",
+        "latitude": "56 17 57.84N",
+        "longitude": "009 07 33.43E",
+        "trueBearing": 269.3,
+        "magneticBearing": 265,
+        "length": 2992,
+        "width": 23,
+        "surface": "Asphalt/Concrete Composite constr."
+      },
+      {
+        "runway": "03",
+        "latitude": "56 17 53.78N",
+        "longitude": "009 06 19.75E",
+        "trueBearing": 34.3,
+        "magneticBearing": 30,
+        "length": 880,
+        "width": 15,
+        "surface": "Asphalt/Concrete Composite constr."
+      },
+      {
+        "runway": "21",
+        "latitude": "56 18 17.29N",
+        "longitude": "009 06 48.64E",
+        "trueBearing": 214.3,
+        "magneticBearing": 210,
+        "length": 880,
+        "width": 15,
+        "surface": "Asphalt/Concrete Composite constr."
+      },
+      {
+        "runway": "14",
+        "latitude": "56 18 09.92N",
+        "longitude": "009 06 45.99E",
+        "trueBearing": 134.3,
+        "magneticBearing": 130,
+        "length": 693,
+        "width": 23,
+        "surface": "Asphalt/Concrete Composite constr."
+      },
+      {
+        "runway": "32",
+        "latitude": "56 17 54.26N",
+        "longitude": "009 07 14.80E",
+        "trueBearing": 314.3,
+        "magneticBearing": 310,
+        "length": 693,
+        "width": 23,
+        "surface": "Asphalt/Concrete Composite constr."
+      }
+    ]
   }
 }

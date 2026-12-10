@@ -18,6 +18,10 @@ const sources = {
   EKBI: { kind: 'chart', taxiway: ['#a5a5a5'], apron: ['#d2d2d2'] },
   // EKEB does use taxiway I (ADC taxiway table), which is otherwise filtered as an ICAO-avoided letter.
   EKEB: { kind: 'chart', taxiway: ['#d2d2d2'], apron: [], taxiwayNames: ['I'] },
+  // EKKA does use taxiway X (ADC taxiway table). OSM corrections, checked against the ADC: way
+  // 95533903 (S to THR 03) is S2 but untagged; way 672018469 is tagged P but lies south of the ADC
+  // in the military area (the ADC's P is the northern link only).
+  EKKA: { kind: 'osm', taxiwayNames: ['X'], osmRefs: { 95533903: 'S2' }, osmExclude: [672018469] },
   EKOD: { kind: 'osm' },
   EKRN: { kind: 'chart', taxiway: ['#d2d2d2'], apron: [], maxSpan: 300 },
   EKRK: { kind: 'chart', taxiway: ['#a5a5a5'], apron: ['#d2d2d2'] },
@@ -317,17 +321,19 @@ async function overpass(query) {
 // OpenStreetMap: taxiway centrelines (drawn at their tagged or a default width), aprons and runway
 // pavement. Only taxiways named on the official ADC are kept, which leaves out military taxiways
 // (shelter areas etc.); aprons must touch a kept taxiway.
-async function fromOsm(icao) {
+async function fromOsm(icao, config = {}) {
   const layout = runwayData[icao];
   const frame = localFrame(layout.thresholds);
   const chart = await readChart(layout.source.url);
-  const chartNames = new Set(chart.text.filter(item => LABEL.test(item.text) && !NOT_TAXIWAYS.has(item.text) && Math.abs(item.angle) < 0.02).map(item => item.text));
+  const chartNames = new Set(chart.text.filter(item => LABEL.test(item.text) && (!NOT_TAXIWAYS.has(item.text) || config.taxiwayNames?.includes(item.text)) && Math.abs(item.angle) < 0.02).map(item => item.text));
   const corners = layout.thresholds.map(value => frame.toLocal([coordinateToDecimal(value.latitude), coordinateToDecimal(value.longitude)]));
   const [south, west] = frame.toGeo([Math.min(...corners.map(c => c[0])) - 1500, Math.min(...corners.map(c => c[1])) - 1500]);
   const [north, east] = frame.toGeo([Math.max(...corners.map(c => c[0])) + 1500, Math.max(...corners.map(c => c[1])) + 1500]);
   const query = `[out:json][timeout:60];way["aeroway"~"^(taxiway|apron|runway)$"](${south},${west},${north},${east});out geom tags;`;
   // OSM_FILE replays a saved Overpass response, e.g. when Overpass is overloaded.
   const result = process.env.OSM_FILE ? JSON.parse(await readFile(process.env.OSM_FILE, 'utf8')) : await overpass(query);
+  // Per-airport corrections of OSM data that disagrees with the ADC (see sources).
+  result.elements = result.elements.filter(way => !config.osmExclude?.includes(way.id)).map(way => config.osmRefs?.[way.id] ? { ...way, tags: { ...way.tags, ref: config.osmRefs[way.id] } } : way);
   const geo = way => way.geometry.map(node => [round(node.lat), round(node.lon)]);
   const refs = way => String(way.tags.ref || '').split(/\s*;\s*/).filter(Boolean);
   const taxiways = result.elements.filter(way => way.tags.aeroway === 'taxiway' && way.geometry?.length > 1 && refs(way).some(ref => chartNames.has(ref)));
@@ -336,10 +342,12 @@ async function fromOsm(icao) {
   const taxiwayPoints = lines.flatMap(line => line.points);
   const areas = result.elements.filter(way => way.tags.aeroway === 'apron' && way.geometry?.length > 3 && !way.tags.military && geo(way).some(point => taxiwayPoints.some(other => metres(point, other) < 60))).map(way => ({ kind: 'apron', rings: [geo(way)] }));
   // Runway pavement: the OSM runway centreline (end to end) widened to its tagged or published width.
-  const runways = result.elements.filter(way => way.tags.aeroway === 'runway' && way.geometry?.length > 1).map(way => {
+  // Unpaved runways (EKKA's grass 09/27) are not pavement and are left out.
+  const published = way => layout.thresholds.find(value => String(way.tags.ref || '').split('/').includes(value.runway))?.width;
+  const runways = result.elements.filter(way => way.tags.aeroway === 'runway' && way.geometry?.length > 1 && !['grass', 'dirt', 'ground'].includes(way.tags.surface)).map(way => {
     const points = geo(way).map(point => frame.toLocal(point));
     const [ax, ay] = points[0], [bx, by] = points[points.length - 1];
-    const length = Math.hypot(bx - ax, by - ay), half = (Number.parseFloat(way.tags.width) || layout.thresholds[0].width || 45) / 2;
+    const length = Math.hypot(bx - ax, by - ay), half = (Number.parseFloat(way.tags.width) || published(way) || layout.thresholds[0].width || 45) / 2;
     const nx = -(by - ay) / length * half, ny = (bx - ax) / length * half;
     return [[ax + nx, ay + ny], [bx + nx, by + ny], [bx - nx, by - ny], [ax - nx, ay - ny], [ax + nx, ay + ny]].map(point => frame.toGeo(point).map(round));
   });
@@ -366,6 +374,6 @@ const result = { ...existing };
 for (const icao of requested.length ? requested : Object.keys(sources)) {
   const config = sources[icao];
   if (!config && !forceOsm) throw new Error(`${icao} has no taxiway source configured`);
-  result[icao] = config?.kind === 'chart' && !forceOsm ? await fromChart(icao, config) : await fromOsm(icao);
+  result[icao] = config?.kind === 'chart' && !forceOsm ? await fromChart(icao, config) : await fromOsm(icao, config);
 }
 await writeFile(output, JSON.stringify(result) + '\n');

@@ -58,6 +58,9 @@ test('defaults to the first vATIS preset when the wind is calm or variable', () 
   assert.deepEqual(calm('EKAH', '00000KT'), ['10R', '10R', 'preferred']);
   assert.deepEqual(calm('EKRK', 'VRB03KT'), ['21', '21', 'preferred']);
   assert.deepEqual(calm('EKSP', '00000KT'), ['28R', '28R', 'preferred']);
+  assert.deepEqual(calm('EKKA', '00000KT'), ['27L', '27L', 'preferred']);
+  // EKKA wind selection uses the ILS runways 09R/27L, not the longer 09L/27R.
+  assert.deepEqual(calm('EKKA', '09012KT'), ['09R', '09R', 'wind']);
   // A usable wind still decides, an online ATIS still wins, and airports without a vATIS station have no default.
   assert.deepEqual(calm('EKYT', '08006KT'), ['08L', '08L', 'wind']);
   assert.deepEqual(calm('EKSB', '00000KT'), [null, null, 'unavailable']);
