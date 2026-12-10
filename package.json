@@ -18,7 +18,7 @@
     "update:taxiways": "node scripts/update-taxiway-data.mjs"
   },
   "dependencies": {
-    "@fontsource/inter": "5.2.8",
+    "@fontsource-variable/geist": "5.3.1",
     "class-variance-authority": "^0.7.1",
     "cmdk": "^1.1.1",
     "cn": "^0.5.2",
