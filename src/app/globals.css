@@ -192,13 +192,17 @@
   --sidebar-accent-foreground: var(--ink);
   --sidebar-border: var(--line);
   --sidebar-ring: var(--blue);
-  /* Schematics take the neutral inks for structure. */
+  /* Schematics take the neutral inks for structure. On the ground schematic blue and orange mark taxiways with a restriction, each named in the legend under it. */
   --diagram-surface: var(--sunken);
   --diagram-runway: var(--ink-2);
   --diagram-centre: var(--surface);
-  --diagram-taxiway: var(--ink-off);
-  --diagram-apron: var(--line-strong);
+  --diagram-taxiway: var(--ink-3);
   --diagram-label: var(--ink);
+  --diagram-place: var(--ink-3);
+  --diagram-accent: var(--blue);
+  --diagram-accent-label: var(--blue-ink);
+  --diagram-caution: var(--orange);
+  --diagram-caution-label: var(--orange-ink);
 }
 
 @layer base {
@@ -274,31 +278,50 @@
   .runway-diagram .runway-centre {
     stroke: var(--diagram-centre);
   }
-  .ground-diagram .pavement-taxiway {
-    fill: var(--diagram-taxiway);
-  }
-  .ground-diagram .pavement-apron {
-    fill: var(--diagram-apron);
-  }
-  .ground-diagram .pavement-centreline {
+  /* The ground schematic: runways as bars, taxiways as centrelines, in a frame 400 units wide. */
+  .ground-diagram .taxiway {
     fill: none;
     stroke: var(--diagram-taxiway);
+    stroke-width: 1.15px;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  .ground-diagram .ground-runway {
-    fill: var(--diagram-runway);
+  .ground-diagram .taxiway-accent {
+    stroke: var(--diagram-accent);
   }
-  .ground-diagram .runway-label {
-    font-size: 8px;
+  .ground-diagram .taxiway-caution {
+    stroke: var(--diagram-caution);
+  }
+  .ground-diagram .taxiway-dashed {
+    stroke-dasharray: 2.6 2.6;
+  }
+  .ground-diagram .ground-runway {
+    stroke: var(--diagram-runway);
+    stroke-width: 4.6px;
   }
   .ground-diagram .ground-labels text {
-    font-size: 5.5px;
+    font-size: 6.4px;
     font-weight: 700;
     fill: var(--diagram-label);
     paint-order: stroke;
     stroke: var(--diagram-surface);
-    stroke-width: 1.4px;
+    stroke-width: 1.6px;
     stroke-linejoin: round;
+  }
+  .ground-diagram .ground-labels .label-runway {
+    font-size: 8.5px;
+  }
+  .ground-diagram .ground-labels .label-place {
+    font-weight: 500;
+    fill: var(--diagram-place);
+  }
+  .ground-diagram .ground-labels .label-accent {
+    fill: var(--diagram-accent-label);
+  }
+  .ground-diagram .ground-labels .label-caution {
+    fill: var(--diagram-caution-label);
+  }
+  .ground-diagram .diagram-north text {
+    font-size: 6.5px;
   }
 }

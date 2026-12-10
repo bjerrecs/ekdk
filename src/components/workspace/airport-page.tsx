@@ -6,7 +6,8 @@ import { chartGroup } from '@/lib/chart-policy';
 import { sources } from '@/lib/data';
 import { useWeather, WeatherReport, WeatherSummary } from '@/components/airport-weather';
 import useBriefings from '@/components/use-briefings';
-import RunwayDiagram, { groundLayout } from '@/components/runway-diagram';
+import GroundDiagram, { GroundLineSample, groundLayout } from '@/components/ground-diagram';
+import RunwayDiagram from '@/components/runway-diagram';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -34,18 +35,36 @@ function AirportStatus({ ws }: { ws: Workspace }) {
   </div>;
 }
 
-function LayoutCard({ ws, ground = false }: { ws: Workspace; ground?: boolean }) {
+function AdcButton({ ws, className }: { ws: Workspace; className?: string }) {
   const airport = ws.airport!;
-  const taxiways = ground ? groundLayout(airport.id) : undefined;
-  const label = taxiways ? taxiways.source.kind === 'osm' ? 'Taxiways and runway pavement © OpenStreetMap contributors · not for navigation' : 'Runways and taxiways derived from Naviair ADC · not for navigation' : 'Chart-derived runway schematic · not for navigation';
+  return <Button variant="outline" size="sm" className={className} onClick={() => ws.aerodromeChart ? ws.openChart(airport, ws.aerodromeChart) : ws.openAirport(airport, 'charts')}><Maximize data-icon="inline-start" />Official ADC</Button>;
+}
+
+function LayoutCard({ ws }: { ws: Workspace }) {
   return <Card size="sm" className="gap-0 pb-0">
     <CardContent>
-      <div className={cn('relative rounded-xl bg-sunken p-4', ground ? 'min-h-96' : 'h-80')}>
-        <RunwayDiagram icao={airport.id} ground={ground} className={ground ? 'h-auto w-full' : 'size-full'} />
-        <Button variant="outline" size="sm" className="absolute top-3 right-3" onClick={() => ws.aerodromeChart ? ws.openChart(airport, ws.aerodromeChart) : ws.openAirport(airport, 'charts')}><Maximize data-icon="inline-start" />Official ADC</Button>
+      <div className="relative h-80 rounded-xl bg-sunken p-4">
+        <RunwayDiagram icao={ws.airport!.id} className="size-full" />
+        <AdcButton ws={ws} className="absolute top-3 right-3" />
       </div>
     </CardContent>
-    <p className={cn(caption, 'px-4 py-3')}>{label}</p>
+    <p className={cn(caption, 'px-4 py-3')}>Chart-derived runway schematic · not for navigation</p>
+  </Card>;
+}
+
+/** The simplified taxiway schematic. Its labels stay readable down to 32rem, so a narrower card scrolls sideways; the top band of the frame is kept clear for the chart button. */
+function GroundCard({ ws }: { ws: Workspace }) {
+  const airport = ws.airport!;
+  const legend = groundLayout(airport.id)?.legend;
+  return <Card size="sm" className="gap-0 pb-0">
+    <CardContent>
+      <div className="relative rounded-xl bg-sunken p-4">
+        <div className="overflow-x-auto"><GroundDiagram icao={airport.id} className="h-auto w-full min-w-[32rem]" /></div>
+        <AdcButton ws={ws} className="absolute top-3 right-3" />
+      </div>
+      {legend?.length ? <ul className="flex flex-col gap-1.5 px-1 pt-3">{legend.map(({ style, text }) => <li key={style} className="flex items-center gap-2.5"><GroundLineSample style={style} /><span>{text}</span></li>)}</ul> : null}
+    </CardContent>
+    <p className={cn(caption, 'px-4 py-3')}>Simplified from <a className="rounded-sm underline underline-offset-3 hover:text-foreground" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>, with the taxiway names of the Naviair ADC · not to scale, not for navigation</p>
   </Card>;
 }
 
@@ -146,8 +165,8 @@ export function AirportPage({ ws }: { ws: Workspace }) {
         <div className="flex min-w-0 flex-col gap-5"><WeatherReport airport={airport.id} /></div>
         <ConfigurationCard ws={ws} />
       </TabsContent>
-      <TabsContent value="ground" className={taxiways?.info?.length ? columns : 'flex flex-col gap-5'}>
-        <LayoutCard ws={ws} ground />
+      <TabsContent value="ground" className={taxiways?.info?.length ? 'grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px]' : 'flex flex-col gap-5'}>
+        {taxiways ? <GroundCard ws={ws} /> : <LayoutCard ws={ws} />}
         {taxiways?.info?.length ? <Panel title="Taxiways" icon={Navigation} contentClassName="flex flex-col gap-3">
           {taxiways.info.map(section => <div key={section.label} className="grid grid-cols-[6rem_1fr] gap-3 border-b pb-3 last-of-type:border-0"><span className="text-muted-foreground">{section.label}</span><div className="flex flex-col text-foreground">{section.lines.map(line => <span key={line}>{line.replace(/\bTWY\s+/g, '')}</span>)}</div></div>)}
           <p className={caption}>Source: Naviair {airport.id} ADC · AIP Denmark</p>
